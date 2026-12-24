@@ -15,7 +15,7 @@ test.describe("Marketing Planning: Create Plan -> Browse Providers", () => {
     await page.getByRole("button", { name: /Continue/i }).click();
 
     // Step 3: Monthly budget -> Go to plan
-    await expect(page.getByText("Monthly budget")).toBeVisible();
+    await expect(page.getByText("Monthly budget", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: /Go to plan/i }).click();
 
     // Dashboard: Marketing action plan & Recommended service providers
@@ -35,7 +35,9 @@ test.describe("Marketing Planning: Create Plan -> Browse Providers", () => {
 
     // Filter providers
     await dialog.getByLabel(/Search/i).fill("Apex");
-    await expect(dialog.getByText("Apex Digital Marketing")).toBeVisible();
+    await expect(
+      dialog.getByRole("heading", { name: "Apex Digital Marketing" })
+    ).toBeVisible();
 
     // Open provider profile modal
     await dialog.getByRole("button", { name: /^View$/i }).first().click();

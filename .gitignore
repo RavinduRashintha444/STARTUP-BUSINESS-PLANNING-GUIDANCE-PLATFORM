@@ -1,0 +1,18 @@
+# Dependencies and generated output
+marketing-frontend/node_modules/
+marketing-frontend/.next/
+marketing-frontend/test-results/
+marketing-frontend/playwright-report/
+marketing-frontend/tsconfig.tsbuildinfo
+marketing-frontend/next-env.d.ts
+marketing-backend/node_modules/
+marketing-backend/dist/
+marketing-backend/coverage/
+
+# Local secrets and editor sessions
+marketing-backend/.env
+.vscode/
+*.session.sql
+next-env.d.ts
+tsconfig.tsbuildinfo
+
