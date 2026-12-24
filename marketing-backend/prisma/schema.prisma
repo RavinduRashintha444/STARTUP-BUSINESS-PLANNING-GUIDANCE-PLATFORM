@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BudgetBand {
+  Low
+  Medium
+  High
+}
+
+enum PlanStatus {
+  Draft
+  Completed
+  Editing
+}
+
+enum ChannelCategory {
+  organic
+  paid
+  retention
+  brand
+}
+
+model MarketingPlan {
+  id                String        @id @default(uuid())
+  founderId         String?       @map("founder_id")
+  vision            String
+  mission           String
+  ageRange          String        @map("age_range")
+  location          String
+  incomeLevel       String        @map("income_level")
+  selectedProblems  String[]      @map("selected_problems")
+  selectedPlatforms String[]      @map("selected_platforms")
+  monthlyBudget     Int           @map("monthly_budget")
+  budgetBand        BudgetBand    @map("budget_band")
+  status            PlanStatus    @default(Draft)
+  channels          PlanChannel[]
+  tasks             ActionTask[]
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  @@index([founderId])
+  @@map("marketing_plans")
+}
+
+model PlanChannel {
+  id              String          @id @default(uuid())
+  planId          String          @map("plan_id")
+  plan            MarketingPlan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  channelKey      String          @map("channel_key")
+  name            String
+  category        ChannelCategory @default(organic)
+  description     String          @default("")
+  allocatedAmount Int             @default(0) @map("allocated_amount")
+  sharePercent    Int             @default(0) @map("share_percent")
+  setupCompleted  Boolean         @default(false) @map("setup_completed")
+  setupProgress   Json            @default("{}") @map("setup_progress")
+  isRecommended   Boolean         @default(true) @map("is_recommended")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  @@unique([planId, channelKey])
+  @@index([planId])
+  @@map("plan_channels")
+}
+
+model ActionTask {
+  id          String        @id @default(uuid())
+  planId      String        @map("plan_id")
+  plan        MarketingPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  channelKey  String        @map("channel_key")
+  weekIndex   Int           @map("week_index")
+  dayIndex    Int           @map("day_index")
+  title       String
+  description String        @default("")
+  budget      Int           @default(0)
+  completed   Boolean       @default(false)
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  @@index([planId])
+  @@map("action_tasks")
+}
+
+model ServiceProvider {
+  id            String   @id
+  name          String
+  tagline       String
+  initials      String
+  logoBg        String   @map("logo_bg")
+  categories    String[]
+  businessTypes String[] @map("business_types")
+  about         String
+  services      Json
+  contacts      Json
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([categories], type: Gin)
+  @@index([businessTypes], type: Gin)
+  @@map("service_providers")
+}
